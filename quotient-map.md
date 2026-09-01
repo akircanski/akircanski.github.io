@@ -1,5 +1,5 @@
 ---
-title: Quotient maps are the correct formalism to describe the process of human cognitive abstraction
+title: On structure-preserving quotient maps
 ---
 
 In this blog post, we introduce some explicit discussion of _abstractions_ as such. Abstractions are a natural part of any reasoning, but they are not that often discussed explicitly. By an abstration, we mean omitting details from a process in view, so that the process transformation  becomes simpler, but remains faithful to the original process. 
