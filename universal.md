@@ -2,7 +2,7 @@
 title: On the lightness of universal hashing
 ---
 
-[Universal hashing](https://en.wikipedia.org/wiki/Universal_hashing) is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed function with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke ad-hoc ADD, ROT and trunc() loops. 
+[Universal hashing](https://en.wikipedia.org/wiki/Universal_hashing) is very different than deterministic, [PRF](https://en.wikipedia.org/wiki/Pseudorandom_function_family)-based hashing. Recall that in PRF-based hashing, one deals  with a fixed function with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke ad-hoc ADD, ROT and trunc() loops. 
 
 In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings - it's not a single function. The idea is to choose a random map on each hashing run. The interesting thing here is: unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the properties expected from a hashing procedure (a difference in the inputs is detected in the output). 
 
@@ -71,13 +71,13 @@ On the question whether columns must be balanced: that's related to the notino o
 
 Let's go back to the definition of universality and look at them from a purely `n x m` table perspective. What effect do these conditions have on the board? 
 
-Consider a correctly populated universal set family table. Change a value in column `k`;' the universality condition may now no longer hold - the number of collisions for some `(i,k)` may be overflow. We have to then go correct column `i`, which in turn may cause an avalanche of changes, ending with a whole different universal mapping. Without diving into too many details, it's likely that there's some wiggle room for local changes, but at some point, we guess that keeping the table universal will cause avalanche effects. 
+Consider a correctly populated universal set family table. Change a value in column `k`; the universality condition may now no longer hold. The number of collisions for some `(i,k)` may be overflow. We have to go and correct column `i`, which in turn may cause an avalanche of changes, ending with a whole different universal mapping set. Without diving into too many details, it's likely that there's some wiggle room for local changes, but at some point, we guess that keeping the table universal will cause avalanche effects. 
 
 It's important to note that neither row-wise balancedeness nor column-wise balancedeness imply universality. Both of the properties do not imply it either. Universality and strong universality are about cross-column and cross-row properties of the table.
 
 ### Embedding structure in universal hashes
 
-We end the blog post with a research question. It follows from previous discussion that there's ample space for filling out mapping tables in different ways. Conceivably, the mappings can be made to follow some structure. The very basic universal hash family `h_a,b(x) = a*x + b mod p` has affine structure and its difference behaves linearly. 
+We end this blog post with a research question. It follows from previous discussion that there's space for filling out mapping tables in very different ways, while preserving universality. Conceivably, the mappings can be made to follow some structure. The very basic universal hash family `h_a,b(x) = a*x + b mod p` has affine structure and its difference behaves linearly (see the Wikipedia page for discussion on that specific hash family). 
 
 PRF-based hashing doesn't have this "homomorphic" potential, it's the lightness of universal hash mappings that allows embedding structure into mappings. 
 
