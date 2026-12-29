@@ -2,19 +2,21 @@
 title: On the lightness of universal hashing
 ---
 
-Universal hashing is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke add, XOR and truncate loops that programmers wrote ad-hoc. 
+Universal hashing is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed function,  with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke ad-hoc ADD, ROT and trunc() loops. 
 
-In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings. The idea is that a random map is chosen on each hashing instance - and applied to produce the hashing output. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the properties expected from a hashing procedure (a difference in the inputs is detected in the output). 
+In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings - it's not a single function. The idea is to choose a random map on each hashing run. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the properties expected from a hashing procedure (a difference in the inputs is detected in the output). 
 
-<p align="center"> <img src="other-pics/universal/universal.png" alt="First Image" width="90%"> </p>
-
-Let's see how one could build a toy universal hash.
+In this blog post, we discuss shed some light on the universal hashing definition and close with an research question: what structure can be embedded in universal hash families. Let's start by looking at how one could build a toy universal hash.
 
 ### A toy universal hash
 
 Suppose the toy universal hash function maps `{0,.. 7}` to just `{0,1}`. As mentioned, there are going to be multiple mappings in our universal hashing set and on each hash application, a mapping is chosen randomly from the set. In practice, parties share a randomly generated key stream which determines the mapping choice. 
 
-But what properties do we want from the mappings, individually? Recall that the the very goal of hashing is to detect differences in the input and avoid collisions. Since we're changing the function on each hash, that means that the required property is: for every fixed input pair, the number of mappings under which the pair collides is low. Let's try to build a mapping set with that property:
+But what properties do we want from the mappings, individually? Recall that the the very goal of hashing is to detect differences in the input and avoid collisions. Since we're changing the function on each hash, that means that the required property is: for every fixed input pair, the number of mappings under which the pair collides is low. Recall the basic [definition](https://en.wikipedia.org/wiki/Universal_hashing) of universal hashing from Wikipedia:
+
+<p align="center"> <img src="other-pics/universal/universal.png" alt="First Image" width="90%"> </p>
+
+Let's try to build a mapping set with that property:
 
 ```
    0 1 2 3 4 5 6 7
