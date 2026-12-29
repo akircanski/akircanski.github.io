@@ -1,10 +1,10 @@
 ---
-title: The unbearable lightness of universal hashing
+title: On the lightness of universal hashing
 ---
 
 Universal hashing is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke add, XOR and truncate loops that programmers wrote ad-hoc. 
 
-In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings. The idea is that a random map is chosen on each hashing instance - and applied to produce the hashing output. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the hashing properties (any correlation in the inputs is destroyed). 
+In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings. The idea is that a random map is chosen on each hashing instance - and applied to produce the hashing output. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the properties expected from a hashing procedure (a difference in the inputs is detected in the output). 
 
 <p align="center"> <img src="other-pics/universal/universal.png" alt="First Image" width="90%"> </p>
 
@@ -12,9 +12,9 @@ Let's see how one could build a toy universal hash.
 
 ### A toy universal hash
 
-Suppose the toy universal hash function maps `{0,.. 7}` to just `{0,1}`. As mentioned, there are going to be multiple mappings in our universal hashing set and on each hash application, a mapping is chosen randomly from the set. In practice, parties share a randomly genereated key stream based off of which they choose the same random function every time.
+Suppose the toy universal hash function maps `{0,.. 7}` to just `{0,1}`. As mentioned, there are going to be multiple mappings in our universal hashing set and on each hash application, a mapping is chosen randomly from the set. In practice, parties share a randomly generated key stream which determines the mapping choice. 
 
-But what properties do we want from the mappings? Recall that the the very goal of hashing is to detect differences in the input and avoid collisions. Since we're changing the function on each hash, that means that the property we want is: : for every fixed input pair, the number of functions under which the pair collides is low. Let's try to build a mapping set with that property:
+But what properties do we want from the mappings, individually? Recall that the the very goal of hashing is to detect differences in the input and avoid collisions. Since we're changing the function on each hash, that means that the required property is: for every fixed input pair, the number of mappings under which the pair collides is low. Let's try to build a mapping set with that property:
 
 ```
    0 1 2 3 4 5 6 7
@@ -25,10 +25,11 @@ f3 1 0 1 1 0 0 1 0
 ```
 Rationale:
 
-* As for `f0`, we picked the most obvious choice, there's nothing interesting about it. 
-* As for `f1`, whichever elements collided in `f0` should be "split" by `f1`. 
+* As for `f0`, we picked the most obvious choice, there's nothing interesting about it
+* As for `f1`, whichever elements collided in `f0` should be "split" by `f1`
+* The remaining functions attempt to "split" pairs that collided by past mappings.
 
-The logic behind that is to avoid concentration of collisions in one pair. We don't have much option as the output set is just 0 and 1, so we have to tolerate some repetitions anyway. It isn't super easy to do this by hand as new functions come in, but we end up with a table like that above - it's not a universal hash family. We won't spend time building one - it's clear it can be done, but it requires more functions. Rather we'd like to discuss some conceptual aspects here.
+As mentioned, the goal here is to avoid concentration of collisions in one pair. We don't have much option as the output set is just 0 and 1, so we have to tolerate some repetitions anyway. It isn't super easy to do this by hand as new functions come in, but we end up with a table like that above. We won't spend time building an actual one - it's clear it can be done (but it requires more functions). Rather, we'd like to discuss some conceptual things here.
 
 ### Row-wise table extension
 
