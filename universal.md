@@ -1,0 +1,83 @@
+---
+title: The unbearable lightness of universal hashing
+---
+
+Universal hashing is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed, single function with strong mixing properties. We're talking about non-cryptographic hashing here, such as truncated MD5, Murmurhash3, or esoteric and bespoke add, XOR and truncate loops that programmers wrote ad-hoc. 
+
+In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings and at each hashing instance. The idea is that a random map is chosen on each hashing instance - and applied to produce the hashing output. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the hashing properties (any correlation in the inputs is destroyed). 
+
+<p align="center"> <img src="other-pics/universal/universal.png" alt="First Image" width="70%"> </p>
+
+Let's see how one could build a toy universal hash.
+
+### A toy universal hash
+
+Suppose the toy universal hash function maps `{0,.. 7}` to just `{0,1}`. As mentioned, there are going to be multiple mappings in our universal hashing set and on each hash application, a mapping is chosen randomly from the set. In practice, parties share a randomly genereated key stream based off of which they choose the same random function every time.
+
+But what properties do we want from the mappings? Recall that the the very goal of hashing is to detect differences in the input and avoid collisions. Since we're changing the function on each hash, that means that the property we want is: : for every fixed input pair, the number of functions under which the pair collides is low. Let's try to build a mapping set with that property:
+
+```
+   0 1 2 3 4 5 6 7
+f0 0 0 0 0 1 1 1 1 
+f1 0 1 0 1 0 1 0 1
+f2 1 1 0 0 1 1 0 0
+f3 1 0 1 1 0 0 1 0
+```
+Rationale:
+
+* As for `f0`, we picked the most obvious choice, there's nothing interesting about it. 
+* As for `f1`, whichever elements collided in `f0` should be "split" by `f1`. 
+
+The logic behind that is to avoid concentration of collisions in one pair. We don't have much option as the output set is just 0 and 1, so we have to tolerate some repetitions anyway. It isn't super easy to do this by hand as new functions come in, but we end up with a table like that above - it's not a universal hash family. We won't spend time building one - it's clear it can be done, but it requires more functions. Rather we'd like to discuss some conceptual aspects here.
+
+### Row-wise table extension
+
+In the past section, we proceeded to build the universal hashing family by adding table rows one by one. Viewed as a game in which rows are added one by one progressively, universality becomes a problem of _balancing the past accumulated collision scores_ for every pair of columns. When you add a new row, you should not accumulate more collisions than allowed for any of the columns. 
+
+Question: should rows be "balanced" in the sense that there's the same amount of 0s and 1s in each row? Consider otherwise: a single row corresponding to `f_k` is all-zero (take the extreme). That means that a missed opportunity to "split" certain input pairs. They _could_ have been split, but now you've increased the collision score and it's left as a future debt (for the `f_k+1, .. f_n` to make the collisions not affect the final score). 
+
+```
+   0 1 2 3 4 5 6 7
+f0 0 0 0 0 1 1 1 1 
+f1 0 1 0 1 0 1 0 1
+f2      ...
+f3      ...
+```
+
+Looking at the row-wise function addition game as a per-pair collision score balancing game, having unbalanced rows meeans a wasted opportunity to keep the score in check. Roughly, poor choices in constructing the first `k` functions can increase the minimum number of functions required to complete a universal hash family. The dynamic reminds of how sometimes in life, a single mistake can take long time to fix. 
+
+### Column-wise table extension
+
+Now let's consider building the universal hash table column-wise.
+
+```
+   0 1 2 3 4 5 6 7
+f0 0 0 0
+f1 0 1 0   ...
+f2 1 1 0   ...
+f3 1 0 1 
+```
+
+While working on column `k` (corresponding to input `k`), collision patterns for inputs `0,.. k-1` are completed and remain unchanged. Whether there's too many collisions concetrated at a pair `(i,j)` for `i,j <= k-1` is already determined and cannot be changed by adding new columns.
+
+The newly added column `k` must be such that the number of functions that collide each single `(k,i)` pair is kept low (for `i<=k-1`). Possible column populations are fully dependent on what's already in the table and may be difficult to resolve. Still, adding a column does not add "disturbances" in past resolved conditions. 
+
+On the question whether columns must be balanced: that's related to the notino of "uniform" hash families: any hash output is equally likely. Uniformity does not imply column-wise balancedness. In practice, since universal hashing families are built using algebraic operations over large words, where each mapping depends on a parameter, something close-to column-wise balancedeness is reached. 
+
+### Universality and constraint propagation
+
+Let's go back to the definition of universality and look at them from a purely `n x m` table perspective. What effect do these conditions have on the board? 
+
+Consider a correctly populated universal set family table. Change a value in column `k`;' the universality condition may now no longer hold - the number of collisions for some `(i,k)` may be overflow. We have to then go correct column `i`, which in turn may cause an avalanche of changes, ending with a whole different universal mapping. Without diving into too many details, it's likely that there's some wiggle room for local changes, but at some point, we guess that keeping the table universal will cause avalanche effects. 
+
+### Embedding structure in universal hashes
+
+We end the blog post with a research question. It follows from previous discussion that there's ample space for filling out mapping tables in different ways. Conceivably, the mappings can be made to follow some structure. The very basic universal hash family `h_a,b(x) = a*x + b mod p` has affine structure and its difference behaves linearly. 
+
+PRF-based hashing don't have this "homomorphic" potential, it's the lightness of universal hash mappings that allows embedding structure into mappings. 
+
+Closing notes:
+
+* At least in theory, this would make hashing computation more efficient, in the sense that given hashes for x and y, one may efficiently compute a third hash for a likely `t(x,y)`, based on the input distribution. Given the message distribution pattern, how about an automated procedure that constructs the hash family (using algebraic operations)? This certainly seems possible, but the real question is where could it find actual application. 
+* It's likely fair to say that universal hashing did not really break into practice in the non-cryptographic world. It did break into cryptography where it's widely used (see the Poly1305 MAC). The hash map use-case does not really work well with universal hashing, as the hash keys should not change on each hash instance. One can think of choosing parameters per-table, per-run, but in practice, it's unclear that the benefits of that are powerful. Folks have been doing that anyway with non-universal or near-univesal family (randomize a RNG with a fixed seed and truncate at the end). 
+
