@@ -2,11 +2,11 @@
 title: The unbearable lightness of universal hashing
 ---
 
-Universal hashing is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed, single function with strong mixing properties. We're talking about non-cryptographic hashing here, such as truncated MD5, Murmurhash3, or esoteric and bespoke add, XOR and truncate loops that programmers wrote ad-hoc. 
+Universal hashing is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke add, XOR and truncate loops that programmers wrote ad-hoc. 
 
-In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings and at each hashing instance. The idea is that a random map is chosen on each hashing instance - and applied to produce the hashing output. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the hashing properties (any correlation in the inputs is destroyed). 
+In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings. The idea is that a random map is chosen on each hashing instance - and applied to produce the hashing output. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the hashing properties (any correlation in the inputs is destroyed). 
 
-<p align="center"> <img src="other-pics/universal/universal.png" alt="First Image" width="70%"> </p>
+<p align="center"> <img src="other-pics/universal/universal.png" alt="First Image" width="90%"> </p>
 
 Let's see how one could build a toy universal hash.
 
