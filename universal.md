@@ -2,9 +2,9 @@
 title: On the lightness of universal hashing
 ---
 
-Universal hashing is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed function,  with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke ad-hoc ADD, ROT and trunc() loops. 
+[Universal hashing](https://en.wikipedia.org/wiki/Universal_hashing) is very different than deterministic, PRF-based hashing. Recall that in PRF-based hashing, one deals  with a fixed function with strong mixing properties. In this blog post, we're talking about non-cryptographic hashing, such as truncated MD5, Murmurhash3, or esoteric and bespoke ad-hoc ADD, ROT and trunc() loops. 
 
-In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings - it's not a single function. The idea is to choose a random map on each hashing run. Unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the properties expected from a hashing procedure (a difference in the inputs is detected in the output). 
+In contrast to PRF-based hashing, universal hashing relies on a _set_ of mappings - it's not a single function. The idea is to choose a random map on each hashing run. The interesting thing here is: unlike PRFs, each of those maps is a well-behaved and pretty regular function. The idea is to _randomly choose_ one of the mappings and it's the random choice that provides the properties expected from a hashing procedure (a difference in the inputs is detected in the output). 
 
 In this blog post, we discuss shed some light on the universal hashing definition and close with an research question: what structure can be embedded in universal hash families. Let's start by looking at how one could build a toy universal hash.
 
